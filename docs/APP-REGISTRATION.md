@@ -52,7 +52,12 @@ grants tenant-wide admin consent, and prints the `auth` block to paste into both
 
 ## Fill in appsettings.json
 
-The same `auth` block goes next to `Harness.CodeApps.exe` and `ProCntrl SL.exe`:
+When you deploy with the setup programs, enter the client id and tenant on the installer's
+**Microsoft sign-in** page, or pass `/CLIENTID=` and `/TENANTID=` for a silent install. Intune
+and Group Policy can also set them as registry values; see [INSTALLERS.md](INSTALLERS.md).
+Those values win over `appsettings.json`.
+
+Otherwise, the same `auth` block goes next to `Harness.CodeApps.exe` and `ProCntrl SL.exe`:
 
 ```jsonc
 "auth": {

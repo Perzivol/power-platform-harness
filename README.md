@@ -39,12 +39,17 @@ Outputs:
 - `src\Harness.CodeApps\bin\Release\net10.0-windows\Harness.CodeApps.exe`
 - `src\Harness.ModelDriven\bin\Release\net10.0-windows\ProCntrl SL.exe`
 
-To ship a single folder per harness:
+### Installers
 
 ```powershell
-dotnet publish src\Harness.ModelDriven -c Release -r win-x64 --self-contained false -o out\ProCntrlSL
-dotnet publish src\Harness.CodeApps -c Release -r win-x64 --self-contained false -o out\CodeApps
+winget install --id JRSoftware.InnoSetup --exact   # once
+./scripts/Build-Installers.ps1                     # → out\installers
 ```
+
+This builds `ProCntrlSL-Setup-<version>.exe` and `CodeApps-Setup-<version>.exe`. Each one is
+self-contained (no .NET needed on the target PC), installs per machine or per user, supports
+silent install for Intune and SCCM, and can set the sign-in details at install time. See
+[docs/INSTALLERS.md](docs/INSTALLERS.md).
 
 ## First-time setup (IT / app owner)
 
@@ -54,7 +59,11 @@ dotnet publish src\Harness.CodeApps -c Release -r win-x64 --self-contained false
    - **Dataverse › user_impersonation**: find the user's environments (both harnesses) and check
      ProCntrl SL in each.
    - **Power Platform API › PowerApps.Apps.Read**: list the apps the user can open (Code Apps).
-2. Put the client id and tenant id in the `auth` block of each harness's `appsettings.json`:
+2. Give the apps the client id and tenant id, in one of three ways:
+   - on the installer's **Microsoft sign-in** page, or with `/CLIENTID=` and `/TENANTID=` for a
+     silent install;
+   - with Intune or Group Policy registry values (see [docs/INSTALLERS.md](docs/INSTALLERS.md));
+   - in the `auth` block of each harness's `appsettings.json`:
 
    ```jsonc
    "auth": {
@@ -64,7 +73,7 @@ dotnet publish src\Harness.CodeApps -c Release -r win-x64 --self-contained false
      "autoSignIn": false    // true = skip the sign-in screen when the last account signs in silently
    }
    ```
-3. Distribute the folders (or package them with Intune/MSIX).
+3. Distribute the setup programs (Intune Win32 app, SCCM, or a file share).
 
 Until `auth.clientId` is filled in, each harness shows a setup screen instead of the sign-in
 button.
@@ -148,6 +157,7 @@ the cached list and the WebView cookies. Delete the folder to reset everything.
 src/Harness.Shell        shared window, WebView2 host, JSON bridge, Microsoft sign-in, design system
 src/Harness.CodeApps     code app catalog + local development
 src/Harness.ModelDriven  ProCntrl SL host + environment picker
-docs/                    architecture, app registration
-scripts/                 app registration, icon generator
+installer/               Inno Setup scripts for both setup programs
+docs/                    architecture, app registration, installers
+scripts/                 app registration, installer build, icon generator
 ```
