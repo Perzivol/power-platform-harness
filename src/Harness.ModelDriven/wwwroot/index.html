@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>ProCntrl SL</title>
+  <link rel="stylesheet" href="shared/shell.css" />
+  <link rel="stylesheet" href="picker.css" />
+</head>
+<body>
+  <main class="page" id="page">
+    <div class="container">
+      <header class="top rise hidden" id="header">
+        <div>
+          <div class="eyebrow" id="eyebrow">Choose environment</div>
+          <h1 id="greeting">Welcome</h1>
+          <p class="muted" id="subtitle"></p>
+        </div>
+        <div class="spacer"></div>
+        <div id="userSlot"></div>
+      </header>
+
+      <div id="banner"></div>
+
+      <section id="pickerArea" class="hidden">
+        <div class="toolbar rise">
+          <label class="search">
+            <i class="icon faint">&#xE721;</i>
+            <input id="search" type="search" placeholder="Search environments" autocomplete="off" spellcheck="false" />
+            <span class="kbd">/</span>
+          </label>
+          <div class="chips" id="filters"></div>
+          <div class="spacer"></div>
+          <span class="status-text" id="statusText"></span>
+          <button class="btn icon-only" id="refresh" title="Refresh (Ctrl+R)"><i class="icon">&#xE72C;</i></button>
+        </div>
+
+        <div id="resume"></div>
+        <div id="groups"></div>
+        <p class="hint faint">
+          <span class="kbd">Enter</span> open · <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> open in new window ·
+          <span class="kbd">←↑→↓</span> move · <span class="kbd">/</span> search
+        </p>
+      </section>
+
+      <section id="setup" class="hidden"></section>
+    </div>
+  </main>
+
+  <script src="shared/bridge.js"></script>
+  <script src="shared/account.js"></script>
+  <script src="picker.js"></script>
+</body>
+</html>

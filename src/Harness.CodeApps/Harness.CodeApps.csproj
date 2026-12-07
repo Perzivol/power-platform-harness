@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Harness.CodeApps</RootNamespace>
+    <AssemblyName>Harness.CodeApps</AssemblyName>
+    <Product>Power Apps Code App Harness</Product>
+    <ApplicationIcon>Assets\codeapps.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Harness.Shell\Harness.Shell.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\APP-REGISTRATION.md" Link="docs\APP-REGISTRATION.md" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets\codeapps.ico" />
+  </ItemGroup>
+
+</Project>

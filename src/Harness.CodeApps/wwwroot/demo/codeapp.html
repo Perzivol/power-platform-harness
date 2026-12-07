@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Demo code app</title>
+  <link rel="stylesheet" href="../shared/shell.css" />
+  <style>
+    body { background: var(--bg); }
+    .bar { display: flex; align-items: center; gap: 12px; padding: 14px 28px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .logo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-weight: 700; background: linear-gradient(135deg, var(--env), color-mix(in srgb, var(--env) 50%, #000)); }
+    .bar h1 { font: 600 17px var(--font-display); margin: 0; }
+    .wrap { padding: 26px 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { padding: 18px; } .kpi b { display: block; font: 600 26px var(--font-display); margin-top: 6px; }
+    .list { grid-column: 1 / -1; padding: 6px; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; }
+    .item:hover { background: var(--surface-2); }
+    .item .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--env); }
+    .note { grid-column: 1 / -1; text-align: center; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="bar"><div class="logo" id="logo">A</div><div><h1 id="name">App</h1><div class="faint" id="env" style="font-size:12px"></div></div>
+    <div class="spacer"></div><button class="btn primary sm">+ New</button></div>
+  <div class="wrap">
+    <div class="card kpi"><span class="muted">Open</span><b>18</b></div>
+    <div class="card kpi"><span class="muted">Due this week</span><b>7</b></div>
+    <div class="card kpi"><span class="muted">Completed</span><b>142</b></div>
+    <div class="card kpi"><span class="muted">Overdue</span><b style="color:var(--bad)">2</b></div>
+    <div class="panel list" id="list"></div>
+    <p class="note faint">Demo code app. In a real tenant this window shows the published code app from Power Apps.</p>
+  </div>
+  <script src="codeapp.js"></script>
+</body>
+</html>

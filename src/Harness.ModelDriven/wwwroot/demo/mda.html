@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>Demo app</title>
+  <style>
+    /* A stand-in for a model-driven app so the harness can be demoed without a tenant.
+       Not a copy of the real UI: just enough structure (nav, command bar, grid) to show the flow. */
+    :root { --env: #2563eb; color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #1f2328; background: #f5f6f8; height: 100vh; display: grid; grid-template-rows: 48px 1fr; }
+    header { background: #1f2a44; color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+    header b { font-weight: 600; }
+    header .env { margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--env) 70%, #000); }
+    .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+    nav { background: #fff; border-right: 1px solid #e3e5e9; padding: 12px 8px; }
+    nav a { display: block; padding: 8px 12px; border-radius: 8px; color: #1f2328; text-decoration: none; margin-bottom: 2px; }
+    nav a.on { background: color-mix(in srgb, var(--env) 12%, #fff); color: var(--env); font-weight: 600; }
+    nav h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8a909c; margin: 14px 12px 6px; }
+    main { padding: 18px 22px; overflow: auto; }
+    .cmd { display: flex; gap: 6px; margin-bottom: 14px; }
+    .cmd button { border: 1px solid #e3e5e9; background: #fff; border-radius: 8px; height: 32px; padding: 0 12px; font: inherit; cursor: pointer; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid #e3e5e9; border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #eef0f3; }
+    th { font-size: 12px; color: #5e6572; background: #fafbfc; font-weight: 600; }
+    td .st { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #e7f6ec; color: #16794a; }
+    .note { margin-top: 16px; font-size: 12.5px; color: #5e6572; }
+  </style>
+</head>
+<body>
+  <header><b id="app">App</b><span id="area">Sales</span><span class="env" id="env">env</span></header>
+  <div class="shell">
+    <nav>
+      <h4>My work</h4><a href="#">Dashboard</a><a href="#" class="on">Work orders</a><a href="#">Activities</a>
+      <h4>Customers</h4><a href="#">Accounts</a><a href="#">Contacts</a>
+      <h4>Assets</h4><a href="#">Sites</a><a href="#">Equipment</a>
+    </nav>
+    <main>
+      <div class="cmd"><button>+ New</button><button>Refresh</button><button>Export</button></div>
+      <h1>Active work orders</h1>
+      <table>
+        <thead><tr><th>Number</th><th>Account</th><th>Site</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note">Demo data. In a real tenant this window shows your model-driven app, signed in with your Windows account.</p>
+    </main>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const set = (id, v) => { document.getElementById(id).textContent = v; };
+    set("app", q.get("app") || "Demo app");
+    set("env", q.get("env") || "Demo environment");
+    set("area", q.get("host") || "");
+    document.documentElement.style.setProperty("--env", q.get("color") || "#2563eb");
+    document.title = `${q.get("app") || "Demo"} — ${q.get("env") || ""}`;
+    const accounts = ["Fabrikam", "Northwind Traders", "Adventure Works", "Tailspin Toys", "Wide World Importers", "Litware", "Proseware", "Woodgrove Bank"];
+    const rows = document.getElementById("rows");
+    for (let i = 0; i < 14; i++) {
+      const tr = document.createElement("tr");
+      [`WO-${(10421 + i * 7)}`, accounts[i % accounts.length], `Site ${String.fromCharCode(65 + (i % 6))}-${10 + i}`, ["High", "Normal", "Low"][i % 3]].forEach((t) => {
+        const td = document.createElement("td"); td.textContent = t; tr.append(td);
+      });
+      const td = document.createElement("td"); const s = document.createElement("span"); s.className = "st"; s.textContent = "In progress"; td.append(s); tr.append(td);
+      rows.append(tr);
+    }
+  </script>
+</body>
+</html>

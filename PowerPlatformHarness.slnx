@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Harness.CodeApps/Harness.CodeApps.csproj" />
+    <Project Path="src/Harness.ModelDriven/Harness.ModelDriven.csproj" />
+    <Project Path="src/Harness.Shell/Harness.Shell.csproj" />
+  </Folder>
+</Solution>

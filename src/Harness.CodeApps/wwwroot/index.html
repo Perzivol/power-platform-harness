@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:;" />
+  <title>Code App Harness</title>
+  <link rel="stylesheet" href="shared/shell.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <!-- Sign in with Microsoft -->
+  <main id="signin" class="page hidden"><div class="container" id="signinBox"></div></main>
+
+  <!-- Your code apps (published, across every environment you can access) -->
+  <main id="apps" class="page hidden">
+    <div class="container">
+      <header class="apps-top rise">
+        <div>
+          <div class="eyebrow" id="appsEyebrow">Power Apps · Code apps</div>
+          <h1 id="appsGreeting">Your apps</h1>
+          <p class="muted" id="appsSubtitle"></p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn ghost hidden" id="toLocalDev" title="Run a code app project from a folder"><i class="icon">&#xE943;</i> Local development</button>
+        <div id="appsUser"></div>
+      </header>
+
+      <div id="appsBanner"></div>
+
+      <div class="toolbar rise">
+        <label class="search">
+          <i class="icon faint">&#xE721;</i>
+          <input id="appSearch" type="search" placeholder="Search apps" autocomplete="off" spellcheck="false" />
+          <span class="kbd">/</span>
+        </label>
+        <label class="select-pill" title="Environment">
+          <i class="icon">&#xE774;</i>
+          <select id="envFilter"></select>
+          <i class="icon chev">&#xE70D;</i>
+        </label>
+        <div class="chips" id="appChips"></div>
+        <div class="spacer"></div>
+        <span class="status-text" id="appsStatus"></span>
+        <button class="btn icon-only" id="appsRefresh" title="Refresh (Ctrl+R)"><i class="icon">&#xE72C;</i></button>
+      </div>
+
+      <div id="appsResume"></div>
+      <div id="appsRecent"></div>
+      <div id="appsGroups"></div>
+      <p class="hint faint">
+        <span class="kbd">Enter</span> open · <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> open in new window ·
+        <span class="kbd">←↑→↓</span> move · <span class="kbd">/</span> search
+      </p>
+    </div>
+  </main>
+
+  <!-- Local development: recent projects -->
+  <main id="home" class="page hidden">
+    <div class="container">
+      <section class="hero rise">
+        <div class="row" style="margin-bottom: 10px">
+          <button class="btn ghost sm hidden" id="backToApps"><i class="icon">&#xE72B;</i> Your apps</button>
+          <div class="eyebrow" style="margin: 0">Local development</div>
+        </div>
+        <div class="row hero-row">
+          <div>
+            <h1>Run code apps like desktop apps</h1>
+            <p>Pick a project. The harness starts your dev server, connects it to Power Platform
+              through the Power Apps host, and opens it in its own window, with live reload.</p>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn primary" id="addProject"><i class="icon">&#xE838;</i> Open project folder</button>
+        </div>
+        <div class="tools" id="tools"></div>
+      </section>
+
+      <div id="notices"></div>
+
+      <div class="section-title"><span>Recent projects</span><span class="line"></span>
+        <span class="faint" id="projectCount"></span></div>
+      <div class="grid" id="projects"></div>
+    </div>
+  </main>
+
+  <!-- Session: launch progress + logs -->
+  <main id="session" class="page hidden">
+    <div class="container session-layout">
+      <div class="session-head rise">
+        <button class="btn ghost sm" id="backHome"><i class="icon">&#xE72B;</i> Projects</button>
+        <div class="spacer"></div>
+        <span class="pill" id="sessionPill"></span>
+      </div>
+
+      <div class="session-title rise">
+        <div class="tile" id="sessionTile">&#xE943;</div>
+        <div>
+          <h1 id="sessionName">App</h1>
+          <div class="muted mono" id="sessionFolder"></div>
+        </div>
+      </div>
+
+      <div class="session-body">
+        <aside class="panel steps-panel rise">
+          <ol class="steps" id="steps"></ol>
+          <div id="sessionError" class="notice bad hidden"><i class="icon">&#xE783;</i><div><b>Launch failed</b><span id="sessionErrorText" class="selectable"></span></div></div>
+          <div class="step-actions">
+            <button class="btn primary" id="openApp" disabled><i class="icon">&#xE8A7;</i> Open app</button>
+            <button class="btn hidden" id="relaunch"><i class="icon">&#xE72C;</i> Relaunch</button>
+            <button class="btn danger" id="stopSession"><i class="icon">&#xE71A;</i> Stop</button>
+          </div>
+          <div class="urls">
+            <div class="url-row"><span class="faint">Dev server</span><a href="#" id="localUrl" class="mono">—</a></div>
+            <div class="url-row"><span class="faint">Local Play</span>
+              <button class="btn ghost sm" id="copyPlay" disabled><i class="icon">&#xE8C8;</i> Copy URL</button></div>
+          </div>
+        </aside>
+
+        <section class="log-panel rise">
+          <div class="row log-toolbar">
+            <div class="chips">
+              <button class="chip active" data-filter="all">All</button>
+              <button class="chip" data-filter="err">Errors <span class="count" id="errCount">0</span></button>
+              <button class="chip" data-filter="sys">Harness</button>
+            </div>
+            <div class="spacer"></div>
+            <label class="toggle small"><input type="checkbox" id="follow" checked /> Follow</label>
+            <button class="btn ghost sm" id="clearLog"><i class="icon">&#xE74D;</i> Clear</button>
+          </div>
+          <div class="console" id="console"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <template id="settingsTpl">
+    <div class="scrim">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <h2>Launch settings</h2>
+        <p class="muted settings-folder mono"></p>
+        <label class="toggle"><input type="checkbox" name="autoInstall" /> Run <span class="mono">npm install</span> when node_modules is missing</label>
+        <label class="toggle"><input type="checkbox" name="hideNavBar" /> Hide the Power Apps header (looks like a native app)</label>
+        <div class="field"><label>Custom dev command</label><input type="text" name="devCommand" placeholder="npm run dev" spellcheck="false" /></div>
+        <div class="field"><label>Dev server port</label><input type="number" name="port" placeholder="Use the project default" min="1" max="65535" /></div>
+        <div class="actions"><button class="btn ghost" data-act="cancel">Cancel</button><button class="btn primary" data-act="save">Save</button></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="shared/bridge.js"></script>
+  <script src="shared/account.js"></script>
+  <script src="app.js"></script>
+  <script src="apps.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Harness.ModelDriven</RootNamespace>
+    <!-- The exe users see: "ProCntrl SL.exe". Namespace, data folder and settings keep the Harness.ModelDriven name. -->
+    <AssemblyName>ProCntrl SL</AssemblyName>
+    <Product>ProCntrl SL</Product>
+    <ApplicationIcon>Assets\modeldriven.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Harness.Shell\Harness.Shell.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\APP-REGISTRATION.md" Link="docs\APP-REGISTRATION.md" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets\modeldriven.ico" />
+  </ItemGroup>
+
+</Project>
