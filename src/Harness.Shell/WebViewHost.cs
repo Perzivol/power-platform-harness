@@ -30,6 +30,9 @@ public static class WebViewHost
         _allowLocalNetwork = allowLocalNetwork;
     }
 
+    /// <summary>True when this harness may give the Power Apps player access to the local network.</summary>
+    public static bool AllowsLocalNetwork => _allowLocalNetwork;
+
     public static string WebRoot { get; } = Path.Combine(AppContext.BaseDirectory, "wwwroot");
 
     public static Task<CoreWebView2Environment> GetEnvironmentAsync() => _environment ??= CreateAsync();
@@ -68,25 +71,44 @@ public static class WebViewHost
     }
 }
 
-/// <summary>Decides which hosts are part of "the app" (stay in harness windows) vs. external.</summary>
+/// <summary>
+/// Decides which hosts are part of "the app" (pop-ups stay in harness windows) vs. external
+/// (default browser). Only first-party Microsoft hosts are listed: domains where anyone can host
+/// content (Azure Storage, SharePoint tenants, API Management, Power Platform user content) are
+/// left out so a pop-up can't put someone else's page in a chromeless window. Add your own tenant's
+/// hosts (for example contoso.sharepoint.com) with shell.internalHosts.
+/// </summary>
 public sealed class HostPolicy
 {
     private static readonly string[] DefaultSuffixes =
     [
         // Power Platform / Dynamics (all clouds)
-        "dynamics.com", "dynamics.cn", "microsoftdynamics.us", "appsplatform.us", "crm.dynamics.com",
+        "dynamics.com", "dynamics.cn", "microsoftdynamics.us", "appsplatform.us",
         "powerapps.com", "powerapps.us", "powerapps.cn", "powerautomate.com", "powerplatform.com",
-        "powerplatformusercontent.com", "powerbi.com", "azure-apim.net",
+        "app.powerbi.com",
+        // Connector sign-in / consent pop-ups
+        "consent.azure-apim.net",
         // Identity
         "login.microsoftonline.com", "login.microsoftonline.us", "login.chinacloudapi.cn",
-        "login.microsoft.com", "login.live.com", "microsoftonline.com", "msauth.net", "msftauth.net",
-        "aadcdn.msftauth.net",
-        // Microsoft 365 surfaces the apps commonly pop up
-        "office.com", "office365.com", "sharepoint.com", "microsoft.com", "cloud.microsoft",
-        "teams.microsoft.com", "windows.net",
+        "login.microsoft.com", "login.windows.net", "login.live.com", "aadcdn.msftauth.net",
         // Harness itself
         WebViewHost.UiHost, "localhost", "127.0.0.1",
     ];
+
+    /// <summary>
+    /// Power Apps player hosts (all clouds). Only these, and loopback, may be granted local network
+    /// access: the player loads a code app from the local dev server during development.
+    /// </summary>
+    private static readonly string[] PlayerHosts =
+        ["apps.powerapps.com", "apps.gov.powerapps.us", "apps.high.powerapps.us", "play.apps.appsplatform.us", "apps.powerapps.cn"];
+
+    public static bool MayReachLocalNetwork(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (uri.IsLoopback) return true;
+        return uri.Scheme == Uri.UriSchemeHttps &&
+               PlayerHosts.Contains(uri.Host.ToLowerInvariant(), StringComparer.Ordinal);
+    }
 
     private readonly string[] _suffixes;
 

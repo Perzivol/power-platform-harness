@@ -264,9 +264,12 @@ public partial class ShellWindow : Window
 
         core.PermissionRequested += (_, e) =>
         {
-            // Code apps: the hosted player (public origin) must reach the local dev server.
-            if (e.PermissionKind.ToString().Contains("LocalNetwork", StringComparison.OrdinalIgnoreCase) &&
-                Hosts.IsInternal(e.Uri))
+            // Code apps local development: only the Power Apps player (or loopback) may reach the
+            // local dev server, and only in a harness configured for it. Everything else keeps the
+            // default (prompt/deny).
+            if (WebViewHost.AllowsLocalNetwork &&
+                e.PermissionKind.ToString().Contains("LocalNetwork", StringComparison.OrdinalIgnoreCase) &&
+                HostPolicy.MayReachLocalNetwork(e.Uri))
                 e.State = CoreWebView2PermissionState.Allow;
         };
 

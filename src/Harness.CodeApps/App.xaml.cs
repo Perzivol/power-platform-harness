@@ -22,7 +22,8 @@ public partial class App : Application
 
         // The hosted Power Apps player is a public origin that must load local dev servers from
         // localhost, so Local Network Access checks are relaxed for this harness only.
-        WebViewHost.Configure(options.Demo ? "CodeApps-Demo" : "CodeApps", allowLocalNetwork: true);
+        // Relaxed local-network checks are only needed to run a code app from the local dev server.
+        WebViewHost.Configure(options.Demo ? "CodeApps-Demo" : "CodeApps", allowLocalNetwork: options.Shell.ShowLocalDevelopment);
 
         var storage = options.Demo ? System.IO.Path.Combine("CodeApps", "demo") : "CodeApps";
         var auth = new AuthService(options.Auth, options.Cloud, storage, options.DisplayName);
